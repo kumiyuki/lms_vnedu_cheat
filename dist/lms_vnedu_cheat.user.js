@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name            vnEdu LMS cheat
-// @version         2026-10-26
+// @version         2026-11-27
 // @namespace       https://github.com/kumiyuki/lms_vnedu_cheat/
 // @description     cheat for saas lms.vnedu.vn
 // @author          kumiyuki
@@ -1255,7 +1255,7 @@ var Hook = { hook, hook_masker: mask_hook };
 
 // modules/anti_cheat.js
 var is_toggled = false;
-var cheat_reporter_urls = ["service/learnerV2/logAction", "service/learnerV2/khoaVongThi"];
+var cheat_reporter_urls = ["service/learnerV2/logAction", "service/learnerV2/khoaVongThi"].map((el) => el?.toLowerCase());
 var o_event_listener = document.addEventListener;
 var kokoro = ["visibilitychange", "resize", "leaving"];
 Hook.hook({
@@ -1289,7 +1289,7 @@ register_network_hook("before", (req) => {
     return;
   if (url?.includes(cheat_reporter_urls[1]))
     return false;
-  if (url?.includes(cheat_reporter_urls[0])) {
+  if (url?.toString().toLowerCase()?.includes(cheat_reporter_urls[0])) {
     if (!body.has("baiThiId") || !body.has("action") || !body.has("description"))
       return;
     const action = body.get("action") ?? "";
@@ -1297,15 +1297,30 @@ register_network_hook("before", (req) => {
       return false;
   }
 });
+var style = document.createElement("style");
+style.innerHTML = `
+  *, *::before, *::after {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+`;
 var anti_cheat = () => {
   const main = (args, toggle) => {
     is_toggled = toggle;
+    if (toggle === true) {
+      document.head.appendChild(style);
+    } else {
+      style.remove();
+    }
   };
   return {
     command_name: "bypass anticheat",
     command: "bypass_anti_cheat",
     aliases: ["bypass_ac", "b!ac"],
-    description: "stop lms.vnedu.vn from tracking whether you exit fullscreen or switch tabs.",
+    description: `- stop lms.vnedu.vn from tracking whether you exit fullscreen or switch tabs.
+- allow you to copy contents of the exam`,
     is_toggle: true,
     callback_fn: main
   };
