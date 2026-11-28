@@ -1,7 +1,7 @@
 import { Logger, Hook, Network } from "kumiyui";
 
 let is_toggled = false;
-const cheat_reporter_urls = ["service/learnerV2/logAction", "service/learnerV2/khoaVongThi"];
+const cheat_reporter_urls = ["service/learnerV2/logAction", "service/learnerV2/khoaVongThi"].map((el) => el?.toLowerCase());
 const o_event_listener = document.addEventListener;
 
 // hook event listener (cleanest approach and lighter than most hooking method)
@@ -58,7 +58,7 @@ Network.register_network_hook("before", (req) => {
     return false;
 
   // check for report urls
-  if (url?.includes( cheat_reporter_urls[0] )) {
+  if (url?.toString().toLowerCase()?.includes( cheat_reporter_urls[0] )) {
     // no id of the test? i don't know what are they going to report
     if (!body.has("baiThiId") || !body.has("action") || !body.has("description"))
       return;
@@ -72,20 +72,39 @@ Network.register_network_hook("before", (req) => {
   }
 })
 
+// make text selectable in the exam page
+let style = document.createElement('style');
+style.innerHTML = `
+  *, *::before, *::after {
+    -webkit-user-select: text !important;
+    -moz-user-select: text !important;
+    -ms-user-select: text !important;
+    user-select: text !important;
+  }
+`;
+
 /**
  * @param {object} options
  * @param {Logger} options.logger
  */
 export const anti_cheat = () => {
   const main = (args, toggle) => {
+    // set toggler
     is_toggled = toggle;
+
+    // make text selectable based on toggle status
+    if (toggle === true) {
+      document.head.appendChild(style);
+    } else {
+      style.remove();
+    }
   }
 
   return {
     command_name: "bypass anticheat",
     command: "bypass_anti_cheat",
     aliases: ["bypass_ac", "b!ac"],
-    description: "stop lms.vnedu.vn from tracking whether you exit fullscreen or switch tabs.",
+    description: "- stop lms.vnedu.vn from tracking whether you exit fullscreen or switch tabs.\n- allow you to copy contents of the exam",
     is_toggle: true,
     callback_fn: main
   }
