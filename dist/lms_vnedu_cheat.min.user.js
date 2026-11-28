@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name            vnEdu LMS cheat
-// @version         2026-11-27
+// @version         2026-11-28
 // @namespace       https://github.com/kumiyuki/lms_vnedu_cheat/
 // @description     cheat for saas lms.vnedu.vn
 // @author          kumiyuki
